@@ -8,7 +8,11 @@
 
 .stage {
   --monogram-main: var(--accent-primary);
-  --monogram-accent: var(--text-main);
+  /* Anthracite chaud : l'encre (--text-main, #2A211B) éclaircie. Plus sombre,
+     la barre absorbe la lumière et ses chanfreins disparaissent ; plus clair,
+     elle tourne au taupe. Valeur écrite en clair, pas en color-mix() : la
+     scène lit ce jeton tel quel et Three ne sait pas résoudre color-mix(). */
+  --monogram-accent: #4A433E;
 
   position: relative;
   width: 100%;

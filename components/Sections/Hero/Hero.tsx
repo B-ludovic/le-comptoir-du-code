@@ -53,13 +53,13 @@ export default function Hero({ dict }: Props) {
             <a href="#method" className={styles.btn}>{dict.cta}</a>
             <a href="#portfolio" className={styles.btnGhost}>{dict.cta_secondary}</a>
           </div>
-
-          <p className={styles.reassurance}>{dict.reassurance}</p>
         </div>
 
         <div className={styles.visual}>
           <HeroStage />
         </div>
+
+        <p className={styles.reassurance}>{dict.reassurance}</p>
       </div>
 
       <div className={styles.proof}>

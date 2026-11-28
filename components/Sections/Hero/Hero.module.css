@@ -14,11 +14,17 @@
   min-width: 0;
 }
 
+/* Deux rangées. La première met le pitch (titre, sous-titre, boutons) face au
+   monogramme, qui se centre sur lui ; la seconde porte la réassurance seule.
+   Dans une rangée unique, ces deux lignes de petit texte tiraient le centre
+   du bloc vers le bas, et le monogramme avec. align-content garde l'ensemble
+   centré dans la hauteur du hero, comme avant. */
 .layout {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 2rem;
+  column-gap: 2rem;
   align-items: center;
+  align-content: center;
   flex: 1;
 }
 
@@ -118,6 +124,7 @@
 }
 
 .reassurance {
+  grid-column: 1 / span 7;
   margin-top: 1.5rem;
   max-width: 32rem;
   font-size: 0.875rem;
@@ -197,12 +204,14 @@
   }
 
   .pitch,
-  .visual {
+  .visual,
+  .reassurance {
     grid-column: 1 / -1;
   }
 
   .visual {
     order: -1;
+    margin-bottom: 2rem;
   }
 
   .monogram {

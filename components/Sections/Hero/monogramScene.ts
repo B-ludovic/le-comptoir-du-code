@@ -60,7 +60,7 @@ export const MONOGRAM_CONFIG = {
   material: {
     /** Repli si le composant ne transmet pas les jetons CSS --monogram-main / --monogram-accent. */
     mainColor: '#A44A28',
-    accentColor: '#2A211B',
+    accentColor: '#4A433E',
     /** Rugosité moyenne visée, grain compris. */
     mainRoughness: 0.66,
     accentRoughness: 0.56,
