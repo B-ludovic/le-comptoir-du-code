@@ -130,15 +130,6 @@
   margin-left: auto;
 }
 
-.caption {
-  margin-top: 0.5rem;
-  text-align: right;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.3px;
-  color: var(--text-muted);
-}
-
 /* Bande de preuve */
 .proof {
   margin-top: 3rem;
@@ -217,10 +208,6 @@
   .monogram {
     max-width: 440px;
     margin: 0 auto;
-  }
-
-  .caption {
-    text-align: center;
   }
 }
 

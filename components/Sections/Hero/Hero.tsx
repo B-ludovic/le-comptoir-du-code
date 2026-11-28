@@ -13,7 +13,6 @@ type Props = {
     cta: string
     cta_secondary: string
     reassurance: string
-    demo_caption: string
     reviews_label: string
     live_label: string
     live_cta: string
@@ -60,7 +59,6 @@ export default function Hero({ dict }: Props) {
 
         <div className={styles.visual}>
           <HeroStage />
-          <p className={styles.caption}>{dict.demo_caption}</p>
         </div>
       </div>
 
