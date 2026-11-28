@@ -1,0 +1,62 @@
+/* Monogramme E/C en relief.
+
+   Format 3:2 : le monogramme est trois fois plus large qu'une lettre et doit
+   occuper 65 % de la hauteur. Dans un carré, il déborderait en largeur.
+
+   Les deux couleurs sont des jetons : la scène Three.js les lit ici au montage,
+   le SVG de repli les applique directement. Les changer ici change les deux. */
+
+.stage {
+  --monogram-main: var(--accent-primary);
+  --monogram-accent: var(--text-main);
+
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+}
+
+/* Hôte du canvas : c'est aussi la zone qui suit le curseur. */
+.host {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Même cadrage que la scène : 65 % de la hauteur, centré, plafonné à 84 % de
+   la largeur. La première image 3D se pose dessus sans saut. */
+.static {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 65%;
+  max-width: 84%;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  transition: opacity 0.4s var(--ease-out, ease);
+}
+
+.main {
+  fill: var(--monogram-main);
+}
+
+.accent {
+  fill: var(--monogram-accent);
+}
+
+/* Dès que la 3D est à l'écran, le SVG s'efface dessous. */
+.stage[data-status='live'] .static {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .static {
+    transition: none;
+  }
+}

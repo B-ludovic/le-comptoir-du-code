@@ -175,7 +175,7 @@ Interdits : parallaxe, texte animé lettre par lettre, compteurs qui défilent, 
 
 ### Deux exceptions interactives
 
-- **Objet WebGL du hero** (`components/Sections/Hero/HeroObject.tsx`) : galet terracotta en raymarching, sans bibliothèque. Réagit à la souris, quadrillage beige au survol. Densité de pixels plafonnée à 1,5, pause hors écran, repli CSS si WebGL manque.
+- **Monogramme 3D du hero** (`components/Sections/Hero/Monogram3D.tsx`, scène dans `monogramScene.ts`) : le logo E/C (tracés JetBrains Mono Bold) extrudé en Three.js, E et C en `--accent-primary`, barre oblique en `--text-main`, finition mate à grain procédural. Pas de rotation : le curseur déplace la lumière et incline l'objet de 5° au plus. Rendu à la demande (aucune image au repos), densité de pixels plafonnée à 2, pause hors écran, une seule image fixe en mouvement réduit, repli SVG si WebGL manque. Réglages regroupés dans `MONOGRAM_CONFIG`.
 - **Carte Interface → Architecture** (`components/Sections/Method/InterfaceBlueprint.tsx`) : une ligne terracotta balaie la carte en 500 ms et la face blueprint remplace la face interface ; les annotations se tracent ensuite. Déclencheur : survol (souris), bouton (tactile, clavier).
 
 ### Transitions standard
