@@ -6,41 +6,52 @@
    protège le schéma s'il est un jour posé dans une colonne trop étroite ; un
    navigateur sans requêtes de conteneur garde la liste, qui reste lisible.
 
-   Repère du schéma (viewBox 600 × 500, ratio 6:5) :
+   Le schéma est une grille de cinq rangées, pas un dessin à coordonnées :
 
-        0 ┌────────────────────────────────────────┐
-          │ ┌─ pilier 1 ─┐            ┌─ pilier 2 ─┐│
-          │ └─────┬──────┘ y 146      └──────┬─────┘│
-      150 │       •  x 114                 x 486  • │
-          │       │    ┌── bloc central ──┐       │ │
-      265 │       ╰────┤   centre 300,265  ├──────╯ │
-          │            └────────┬─────────┘         │
-      380 │                     •                   │
-          │              ┌─ pilier 3 ─┐ y 384       │
-      500 └────────────────────────────────────────┘
+          col 1                     col 2
+     1 ┌─ pilier 1 ─────┐   ┌─ pilier 2 ─────┐   hauteur du texte, la même
+       └──────────•─────┘   └─────•──────────┘   pour les deux (étirement)
+     2            │ 36 %          │ 64 %          liaison : hauteur fixe
+       ┌──────────•───────────────•──────────┐
+     3 │      bloc central (52 %, sombre)     │   hauteur du texte
+       └──────────────────•──────────────────┘
+     4                    │ 50 %                  liaison : hauteur fixe
+       ┌──────────────────•──────────────────┐
+     5 │  pilier 3 (largeur d'une colonne)    │   hauteur du texte
+       └─────────────────────────────────────┘
 
-   Les piliers du haut sont tenus par leur bord inférieur : si le texte passe
-   sur deux lignes, la carte grandit vers le haut et ne recouvre jamais le
-   point d'ancrage. Le pilier du bas est tenu par son bord supérieur, pour la
-   même raison. */
+   Une carte qui passe sur deux lignes pousse la rangée suivante au lieu de
+   la chevaucher, et les intervalles restent égaux : aucune liaison ne peut
+   passer sur du texte. Les points de jonction sont posés par le CSS sur les
+   bords mêmes des intervalles, donc exactement sur le bord des cartes. */
 
 .root {
   /* Jetons du site, avec valeurs de repli : le composant reste lisible hors
      de ce projet. Les replis reprennent les valeurs vérifiées AA du site. */
+  --md-page: var(--bg-main, #F6F0E6);
+  --md-page-rgb: var(--bg-rgb, 246, 240, 230);
   --md-surface: var(--bg-card, #FBF7F1);
   --md-ink: var(--text-main, #2A211B);
+  --md-ink-rgb: var(--ink-rgb, 42, 33, 27);
   --md-muted: var(--text-muted, #6B5D52);
   --md-accent: var(--accent-primary, #A44A28);
   --md-accent-rgb: var(--tint-rgb, 164, 74, 40);
-  --md-ink-rgb: var(--ink-rgb, 42, 33, 27);
-  --md-border: rgba(var(--md-ink-rgb), 0.14);
-  --md-line: rgba(var(--md-ink-rgb), 0.2);
   --md-radius: var(--card-radius, 2px);
   --md-ease: var(--transition-base, 0.3s ease);
 
+  /* Carte centrale : fond de la couleur du titre principal. Le terracotta du
+     site (--accent-primary) n'y fait que 2,7 : 1, sous le seuil AA : le
+     surtitre et le liseré prennent la variante claire, à 5,0 : 1 sur ce fond. */
+  --md-dark: var(--text-main, #2A211B);
+  --md-on-dark: var(--bg-card, #FBF7F1);
+  --md-accent-on-dark: var(--accent-soft, #D9774F);
+
+  --md-border: rgba(var(--md-ink-rgb), 0.16);
+  --md-line: rgba(var(--md-ink-rgb), 0.28);
+
   container: method-diagram / inline-size;
   width: 100%;
-  max-width: 540px;
+  max-width: 580px;
 }
 
 /* Remise à zéro des marges de <figure> à spécificité nulle : la classe de
@@ -55,82 +66,118 @@
 .stage {
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
+  gap: 0.75rem;
 }
 
-.links {
+.link {
   display: none;
 }
 
 .pillars {
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.core,
-.pillar {
-  min-width: 0;
-  background-color: var(--md-surface);
-  border: 1px solid var(--md-border);
-  border-radius: var(--md-radius);
-  overflow-wrap: break-word;
-  hyphens: auto;
-}
+/* ---------- Carte centrale : premier plan ---------- */
 
-/* Bloc central : liseré terre cuite en haut, bordure teintée, ombre portée
-   longue et très diffuse. Le liseré est une ombre intérieure : il ne pèse
-   rien dans la mise en page. */
 .core {
   position: relative;
   z-index: 1;
-  padding: 1rem 1.125rem;
-  border-color: rgba(var(--md-accent-rgb), 0.42);
+  min-width: 0;
+  padding: 1.125rem 1.25rem;
+  background-color: var(--md-dark);
+  border: 1px solid var(--md-dark);
+  border-radius: var(--md-radius);
+  overflow-wrap: break-word;
+  /* Liseré de 2 px en ombre intérieure : il ne pèse rien dans la mise en
+     page. Puis quatre couches, de la plus serrée à la plus diffuse : le bord
+     reste net, l'ombre s'étale loin et doucement. */
   box-shadow:
-    inset 0 2px 0 var(--md-accent),
-    0 1px 2px rgba(var(--md-ink-rgb), 0.05),
-    0 18px 40px -22px rgba(var(--md-ink-rgb), 0.26);
+    inset 0 2px 0 var(--md-accent-on-dark),
+    0 1px 1px rgba(var(--md-ink-rgb), 0.1),
+    0 2px 4px rgba(var(--md-ink-rgb), 0.08),
+    0 10px 20px -6px rgba(var(--md-ink-rgb), 0.18),
+    0 28px 56px -16px rgba(var(--md-ink-rgb), 0.32);
 }
 
 .coreKicker {
+  margin: 0 0 0.35rem;
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.16em;
   line-height: 1.4;
   text-transform: uppercase;
-  color: var(--md-accent);
-  margin: 0 0 0.3rem;
+  color: var(--md-accent-on-dark);
 }
 
 .coreTitle {
   margin: 0;
   font-family: var(--font-heading, Georgia, serif);
-  font-size: 1.5rem;
+  font-size: 1.625rem;
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.01em;
-  color: var(--md-ink);
+  color: var(--md-on-dark);
 }
 
+/* Beige atténué : 8 : 1 environ sur le fond sombre. */
 .coreTags {
-  margin: 0.4rem 0 0;
+  margin: 0.5rem 0 0;
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   line-height: 1.4;
-  color: var(--md-muted);
+  color: rgba(var(--md-page-rgb), 0.7);
 }
 
 .sep {
-  color: var(--md-accent);
+  color: var(--md-accent-on-dark);
 }
 
+/* ---------- Piliers : second plan ---------- */
+
 .pillar {
-  padding: 0.75rem 1rem;
-  transition: border-color var(--md-ease);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.875rem 1rem;
+  background-color: var(--md-surface);
+  border: 1px solid var(--md-border);
+  border-radius: var(--md-radius);
+  box-shadow:
+    0 1px 2px rgba(var(--md-ink-rgb), 0.05),
+    0 6px 16px -8px rgba(var(--md-ink-rgb), 0.16);
+  transition:
+    transform var(--md-ease),
+    box-shadow var(--md-ease),
+    border-color var(--md-ease);
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background-color: rgba(var(--md-accent-rgb), 0.1);
+  color: var(--md-accent);
+  transition: background-color var(--md-ease);
+}
+
+.icon svg {
+  display: block;
+}
+
+.pillarText {
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .pillarTitle {
@@ -143,10 +190,10 @@
 }
 
 .pillarDetail {
-  margin: 0.15rem 0 0;
+  margin: 0.2rem 0 0;
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.75rem;
-  line-height: 1.4;
+  font-size: 0.78rem;
+  line-height: 1.45;
   color: var(--md-muted);
 }
 
@@ -154,188 +201,256 @@
 
 @media (min-width: 520px) {
   @container method-diagram (min-width: 360px) {
+    /* Les tailles suivent la largeur du composant (cqi) entre deux bornes :
+       le schéma garde ses proportions de 360 à 580 px, et le texte ne
+       descend jamais sous 11 px. */
     .stage {
+      --md-gap-x: clamp(0.75rem, 4cqi, 1.5rem);
+      --md-link-h: clamp(2.75rem, 13cqi, 4.25rem);
+
       position: relative;
-      display: block;
-      aspect-ratio: 6 / 5;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto var(--md-link-h) auto var(--md-link-h) auto;
+      column-gap: var(--md-gap-x);
+      row-gap: 0;
     }
 
-    .links {
+    /* Grille de points, fondue vers les bords : elle structure la zone sans
+       dessiner de cadre. Sous les cartes (z-index -1 dans la scène isolée). */
+    .stage::before {
+      content: '';
       position: absolute;
       inset: 0;
-      display: block;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
+      z-index: -1;
+      pointer-events: none;
+      background-image: radial-gradient(
+        circle,
+        rgba(var(--md-ink-rgb), 0.17) 1px,
+        transparent 1.5px
+      );
+      background-size: 18px 18px;
+      background-position: center;
+      mask-image: radial-gradient(closest-side, #000 30%, transparent 100%);
     }
 
-    /* La liste couvre la scène et sert de repère aux piliers. Pas de
-       `display: contents` : Safari a longtemps retiré la sémantique de liste
-       aux éléments ainsi traités. Elle laisse passer le pointeur, seuls les
-       piliers le captent.
+    .core {
+      grid-row: 3;
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: 52%;
+      padding: clamp(1rem, 4.4cqi, 1.5rem) clamp(0.875rem, 3.6cqi, 1.5rem);
+      text-align: center;
+    }
 
-       Les tailles suivent la largeur du composant (cqi) entre deux bornes :
-       le schéma garde ses proportions de 360 à 540 px, et le texte ne descend
-       jamais sous 11 px. */
+    .coreKicker {
+      font-size: clamp(0.625rem, 2.2cqi, 0.75rem);
+    }
+
+    .coreTitle {
+      font-size: clamp(1.25rem, 5.2cqi, 1.875rem);
+    }
+
+    .coreTags {
+      font-size: clamp(0.6875rem, 2.5cqi, 0.8125rem);
+    }
+
+    /* La liste couvre toute la grille et en hérite les pistes (subgrid) :
+       chaque pilier se range dans la rangée voulue sans quitter la liste.
+       Pas de `display: contents`, que Safari a longtemps traité en retirant
+       la sémantique de liste. Elle laisse passer le pointeur ; seuls les
+       piliers le captent. */
     .pillars {
-      position: absolute;
-      inset: 0;
-      display: block;
+      position: relative;
+      z-index: 1;
+      grid-row: 1 / -1;
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-template-rows: subgrid;
+      gap: inherit;
       pointer-events: none;
     }
 
     .pillar {
-      position: absolute;
-      width: 38%;
       pointer-events: auto;
-      padding: clamp(0.55rem, 2.2cqi, 0.8rem) clamp(0.7rem, 2.8cqi, 1rem);
+      gap: clamp(0.625rem, 2.6cqi, 0.875rem);
+      padding: clamp(0.75rem, 3.1cqi, 1.05rem);
     }
 
-    /* Haut gauche : bord inférieur à y 146 (29,2 %), centré sur x 114 (19 %). */
     .pillar[data-pillar='1'] {
-      left: 0;
-      bottom: 70.8%;
+      grid-row: 1;
+      grid-column: 1;
     }
 
-    /* Haut droite : symétrique, centré sur x 486 (81 %). */
     .pillar[data-pillar='2'] {
-      right: 0;
-      bottom: 70.8%;
+      grid-row: 1;
+      grid-column: 2;
     }
 
-    /* Bas centré : bord supérieur à y 384 (76,8 %). */
+    /* Même largeur qu'une colonne, centré sous le bloc central. */
     .pillar[data-pillar='3'] {
-      left: 50%;
-      top: 76.8%;
-      transform: translateX(-50%);
+      grid-row: 5;
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: calc(50% - var(--md-gap-x) / 2);
     }
 
     .pillarTitle {
-      font-size: clamp(0.8125rem, 2.8cqi, 0.95rem);
+      font-size: clamp(0.875rem, 3.2cqi, 1.0625rem);
     }
 
     .pillarDetail {
-      font-size: clamp(0.6875rem, 2.1cqi, 0.78rem);
+      font-size: clamp(0.6875rem, 2.5cqi, 0.8125rem);
     }
 
-    /* Centré sur (300, 265) : 50 % / 53 %. Largeur fixe en pourcentage, pour
-       que ses bords gauche et droit (x 168 et 432) tombent toujours sur le
-       tronçon horizontal des liaisons. Padding latéral serré dans les petites
-       largeurs : « Boutique · Métier · SaaS » tient sur une ligne dès 380 px. */
-    .core {
-      position: absolute;
-      left: 50%;
-      top: 53%;
-      width: 44%;
-      padding: clamp(0.75rem, 3.2cqi, 1.25rem) clamp(0.5rem, 2.4cqi, 1.25rem);
-      text-align: center;
-      transform: translate(-50%, -50%);
+    /* Liaisons. 36 % et 64 % tombent à la fois sous les piliers du haut
+       (0 → 50 %, 50 → 100 %) et sur le bloc central (24 → 76 %). */
+    .link {
+      position: relative;
+      z-index: 2;
+      display: block;
+      width: 8px;
+      grid-column: 1 / -1;
     }
 
-    .coreKicker {
-      font-size: clamp(0.625rem, 1.9cqi, 0.6875rem);
+    .link[data-link='1'] {
+      grid-row: 2;
+      justify-self: start;
+      margin-left: calc(36% - 4px);
     }
 
-    .coreTitle {
-      font-size: clamp(1.0625rem, 4.4cqi, 1.6rem);
+    .link[data-link='2'] {
+      grid-row: 2;
+      justify-self: start;
+      margin-left: calc(64% - 4px);
     }
 
-    .coreTags {
-      font-size: clamp(0.65rem, 2.1cqi, 0.78rem);
+    .link[data-link='3'] {
+      grid-row: 4;
+      justify-self: center;
     }
   }
 }
 
-/* ---------- Traits ---------- */
+/* ---------- Traits et jonctions ---------- */
 
-/* Trait statique : 1 px réel quelle que soit l'échelle du viewBox. */
+.link svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Trait statique : 1,5 px réel. */
 .base {
   fill: none;
   stroke: var(--md-line);
-  stroke-width: 1px;
+  stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
   transition: stroke var(--md-ease);
 }
 
-/* Segment en mouvement. Un seul tiret de 22 unités suivi d'un blanc de 338 :
-   la période (360) dépasse le plus long tracé (environ 292) augmenté du
-   tiret, donc jamais deux segments à la fois sur un même trait. Les trois
-   tracés partagent la même période et la même durée : même vitesse partout.
-   Sur le trait court du bas, le segment reste caché plus longtemps — c'est
-   une pause, pas une saccade.
+/* Segment en mouvement, 2 px. Le SVG fait 8 px de large pour un viewBox de
+   8 unités : l'épaisseur n'est pas déformée, seule la hauteur est étirée.
 
-   L'animation va de +22 (tiret juste avant le départ, invisible) à -338
-   (tiret au-delà de l'arrivée, sous le bloc central) : ces deux états sont
-   identiques à une période près, la boucle ne se voit pas. Pas de
-   vector-effect ici : le motif de tirets doit rester dans les unités du
-   viewBox pour que ce calcul tienne. */
+   Un tiret de 24 unités, un blanc de 176 : période de 200 pour un trait de
+   100. L'animation va de +24 (tiret juste au-dessus du départ, rogné par le
+   SVG) à -176 (tiret au-delà de l'arrivée, rogné aussi) : ces deux états
+   sont identiques à une période près, la boucle ne se voit pas. Le segment
+   traverse l'intervalle, puis marque une courte pause hors champ. Les trois
+   intervalles ont la même hauteur : même vitesse partout. */
 .flow {
   fill: none;
   stroke: var(--md-accent);
-  stroke-width: 1.75;
+  stroke-width: 2;
   stroke-linecap: round;
-  stroke-dasharray: 22 338;
-  stroke-dashoffset: 22;
-  animation: flow 4.8s linear infinite;
+  stroke-dasharray: 24 176;
+  stroke-dashoffset: 24;
+  animation: flow 4s linear infinite;
 }
 
-[data-link='2'] .flow {
-  animation-delay: -1.6s;
+.link[data-link='2'] .flow {
+  animation-delay: -1.33s;
 }
 
-[data-link='3'] .flow {
-  animation-delay: -3.2s;
+.link[data-link='3'] .flow {
+  animation-delay: -2.67s;
 }
 
 @keyframes flow {
   from {
-    stroke-dashoffset: 22;
+    stroke-dashoffset: 24;
   }
 
   to {
-    stroke-dashoffset: -338;
+    stroke-dashoffset: -176;
   }
 }
 
-.dot {
-  fill: var(--md-accent);
-  fill-opacity: 0.75;
-  transition: fill-opacity var(--md-ease);
+/* Points d'ancrage, posés sur les deux bords de l'intervalle : ce sont les
+   bords des cartes. Le halo couleur de page les détache net du trait de
+   bordure, sur la carte claire comme sur la carte sombre. */
+.link::before,
+.link::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--md-accent);
+  box-shadow: 0 0 0 2px var(--md-page);
+  transform: translate(-50%, -50%);
 }
 
-/* ---------- Survol d'un pilier ---------- */
+.link::before {
+  top: 0;
+}
 
-/* Deux règles séparées à dessein : un navigateur qui ne connaît pas :has()
-   jette la règle entière où il apparaît. Ici, il ne perd que l'accent sur le
-   trait ; la bordure du pilier réagit toujours. */
+.link::after {
+  top: 100%;
+}
+
+/* ---------- Survol et focus d'un pilier ---------- */
+
+/* Règles séparées à dessein : un navigateur qui ne connaît pas :has() jette
+   la règle entière où il apparaît. Il ne perd ici que l'accent sur le trait ;
+   le pilier réagit toujours. */
 @media (hover: hover) and (pointer: fine) {
   .pillar:hover {
-    border-color: rgba(var(--md-accent-rgb), 0.55);
+    transform: translateY(-2px);
+    border-color: rgba(var(--md-accent-rgb), 0.6);
+    box-shadow:
+      0 2px 4px rgba(var(--md-ink-rgb), 0.06),
+      0 14px 28px -12px rgba(var(--md-ink-rgb), 0.26);
+  }
+
+  .pillar:hover .icon {
+    background-color: rgba(var(--md-accent-rgb), 0.15);
   }
 
   .root:has([data-pillar='1']:hover) [data-link='1'] .base,
   .root:has([data-pillar='2']:hover) [data-link='2'] .base,
   .root:has([data-pillar='3']:hover) [data-link='3'] .base {
-    stroke: rgba(var(--md-accent-rgb), 0.55);
-  }
-
-  .root:has([data-pillar='1']:hover) [data-link='1'] .dot,
-  .root:has([data-pillar='2']:hover) [data-link='2'] .dot,
-  .root:has([data-pillar='3']:hover) [data-link='3'] .dot {
-    fill-opacity: 1;
+    stroke: rgba(var(--md-accent-rgb), 0.7);
   }
 }
 
 /* Clavier : les piliers ne sont pas focusables (aucune action derrière). Si
-   un lien y est ajouté un jour, il déclenchera le même accent. */
+   un lien y est ajouté un jour, il déclenchera le même accent, sans
+   déplacement. */
 .pillar:focus-within {
-  border-color: rgba(var(--md-accent-rgb), 0.55);
+  border-color: rgba(var(--md-accent-rgb), 0.6);
 }
 
 .root:has([data-pillar='1']:focus-within) [data-link='1'] .base,
 .root:has([data-pillar='2']:focus-within) [data-link='2'] .base,
 .root:has([data-pillar='3']:focus-within) [data-link='3'] .base {
-  stroke: rgba(var(--md-accent-rgb), 0.55);
+  stroke: rgba(var(--md-accent-rgb), 0.7);
 }
 
 /* ---------- Légende pour lecteurs d'écran ---------- */
@@ -354,27 +469,27 @@
 
 /* ---------- Préférences système ---------- */
 
-/* Mouvement réduit : plus de segment qui circule. Les traits statiques
-   prennent un cran de contraste pour porter seuls la liaison. */
+/* Mouvement réduit : plus de segment qui circule, plus d'élévation au
+   survol. Les traits statiques portent seuls la liaison. */
 @media (prefers-reduced-motion: reduce) {
   .flow {
     display: none;
     animation: none;
   }
 
+  .pillar,
+  .icon,
   .base {
-    stroke: rgba(var(--md-ink-rgb), 0.3);
+    transition: none;
   }
 
-  .base,
-  .dot,
-  .pillar {
-    transition: none;
+  .pillar:hover {
+    transform: none;
   }
 }
 
-/* Contraste forcé (Windows) : le SVG n'est pas recoloré par le système, on
-   le cale sur la couleur du texte. */
+/* Contraste forcé (Windows) : le SVG et les pastilles ne sont pas recolorés
+   par le système, on les cale sur la couleur du texte. */
 @media (forced-colors: active) {
   .flow {
     display: none;
@@ -384,7 +499,8 @@
     stroke: CanvasText;
   }
 
-  .dot {
-    fill: CanvasText;
+  .link::before,
+  .link::after {
+    background-color: CanvasText;
   }
 }
