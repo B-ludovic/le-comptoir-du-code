@@ -1,7 +1,8 @@
 /* Accroche — refonte base claire.
 
-   Grille 12 colonnes : texte sur 6, objet sur 6. Sous 1024 px, l'objet passe
-   au-dessus du texte, réduit. La section garde le min-height: 100dvh global
+   Grille 12 colonnes : texte sur 7, schéma sur 5. Sous 1024 px, une seule
+   colonne : le schéma passe sous le texte, jamais au-dessus — quatre cartes
+   avant le H1 l'enverraient sous le pli. La section garde le min-height: 100dvh global
    mais aligne son contenu en haut : la bande de preuve tombe au pli. */
 
 .hero {
@@ -15,9 +16,9 @@
 }
 
 /* Deux rangées. La première met le pitch (titre, sous-titre, boutons) face au
-   monogramme, qui se centre sur lui ; la seconde porte la réassurance seule.
+   schéma, qui se centre sur lui ; la seconde porte la réassurance seule.
    Dans une rangée unique, ces deux lignes de petit texte tiraient le centre
-   du bloc vers le bas, et le monogramme avec. align-content garde l'ensemble
+   du bloc vers le bas, et le schéma avec. align-content garde l'ensemble
    centré dans la hauteur du hero, comme avant. */
 .layout {
   display: grid;
@@ -131,9 +132,9 @@
   color: var(--text-muted);
 }
 
-/* Monogramme 3D : le composant fixe son format (3:2), le Hero sa place. */
-.monogram {
-  max-width: 580px;
+/* Schéma de méthode : le composant fixe son format (6:5, 540 px au plus),
+   le Hero sa place — calé à droite, centré en hauteur par align-items. */
+.diagram {
   margin-left: auto;
 }
 
@@ -210,21 +211,15 @@
   }
 
   .visual {
-    order: -1;
-    margin-bottom: 2rem;
+    margin-top: 3rem;
   }
 
-  .monogram {
-    max-width: 440px;
+  .diagram {
     margin: 0 auto;
   }
 }
 
 @media (max-width: 768px) {
-  .monogram {
-    max-width: 340px;
-  }
-
   .proofInner {
     justify-content: flex-start;
   }

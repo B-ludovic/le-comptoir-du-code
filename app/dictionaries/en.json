@@ -10,7 +10,17 @@
     "reassurance": "One point of contact from scoping to launch. The code ships with its sources: it belongs to you.",
     "reviews_label": "Recommended on",
     "live_label": "Live right now",
-    "live_cta": "See the projects"
+    "live_cta": "See the projects",
+    "diagram_caption": "Diagram of the process: your application at the centre, linked to three pillars.",
+    "diagram_kicker": "At the core",
+    "diagram_title": "Your application",
+    "diagram_tags": ["Shop", "Platform", "SaaS"],
+    "diagram_p1_title": "Written scoping",
+    "diagram_p1_detail": "Data and journeys",
+    "diagram_p2_title": "Access & security",
+    "diagram_p2_detail": "Roles and backups",
+    "diagram_p3_title": "Delivered code",
+    "diagram_p3_detail": "Sources are yours"
   },
   "nav": {
     "method": "Process",

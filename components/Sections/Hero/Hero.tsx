@@ -1,5 +1,5 @@
 import styles from './Hero.module.css'
-import HeroStage from './HeroStage'
+import MethodDiagram from './MethodDiagram'
 import { liveProjects, projectDomain } from '@/lib/projects'
 import { REVIEWS_SOURCE, REVIEWS_SOURCE_NAME } from '@/lib/testimonials'
 
@@ -16,14 +16,26 @@ type Props = {
     reviews_label: string
     live_label: string
     live_cta: string
+    diagram_caption: string
+    diagram_kicker: string
+    diagram_title: string
+    diagram_tags: string[]
+    diagram_p1_title: string
+    diagram_p1_detail: string
+    diagram_p2_title: string
+    diagram_p2_detail: string
+    diagram_p3_title: string
+    diagram_p3_detail: string
   }
 }
 
 /* Accroche.
 
-   Le texte à gauche dit ce qui est vendu ; l'objet à droite montre qu'on sait
-   le construire. Le H1 et le sous-titre ne portent aucune animation : ce sont
+   Le texte à gauche dit ce qui est vendu ; le schéma à droite montre comment
+   c'est construit. Le H1 et le sous-titre ne portent aucune animation : ce sont
    eux qui fixent le LCP, et le premier texte qu'un robot ou un moteur lit.
+   Le schéma est rendu côté serveur, animé en CSS seul : aucun JavaScript ne
+   part au navigateur pour lui.
 
    Le H1 garde « Développeur web freelance à Paris et en Île-de-France » : visuellement
    un surtitre, pour Google la première moitié du titre. Remplacer ces mots
@@ -56,7 +68,18 @@ export default function Hero({ dict }: Props) {
         </div>
 
         <div className={styles.visual}>
-          <HeroStage />
+          <MethodDiagram
+            className={styles.diagram}
+            caption={dict.diagram_caption}
+            kicker={dict.diagram_kicker}
+            title={dict.diagram_title}
+            tags={dict.diagram_tags}
+            pillars={[
+              { title: dict.diagram_p1_title, detail: dict.diagram_p1_detail },
+              { title: dict.diagram_p2_title, detail: dict.diagram_p2_detail },
+              { title: dict.diagram_p3_title, detail: dict.diagram_p3_detail },
+            ]}
+          />
         </div>
 
         <p className={styles.reassurance}>{dict.reassurance}</p>

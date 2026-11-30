@@ -10,7 +10,17 @@
     "reassurance": "Un seul interlocuteur du cadrage à la mise en ligne. Code livré avec ses sources : il vous appartient.",
     "reviews_label": "Recommandé sur",
     "live_label": "En ligne en ce moment",
-    "live_cta": "Voir les chantiers"
+    "live_cta": "Voir les chantiers",
+    "diagram_caption": "Schéma de la méthode : votre application au centre, reliée à trois piliers.",
+    "diagram_kicker": "Au centre",
+    "diagram_title": "Votre application",
+    "diagram_tags": ["Boutique", "Métier", "SaaS"],
+    "diagram_p1_title": "Cadrage écrit",
+    "diagram_p1_detail": "Données et parcours",
+    "diagram_p2_title": "Accès et sécurité",
+    "diagram_p2_detail": "Droits et sauvegardes",
+    "diagram_p3_title": "Code livré",
+    "diagram_p3_detail": "Sources à vous"
   },
   "nav": {
     "method": "Méthodologie",
