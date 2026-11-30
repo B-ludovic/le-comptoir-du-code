@@ -89,7 +89,7 @@ function Connector({ index, down }: { index: number; down: boolean }) {
    piliers. Sur mobile, l'empilement suit cet ordre sans aucune réorganisation ;
    sur grand écran, la grille CSS place chaque élément dans sa rangée. */
 export default function MethodDiagram({
-  kicker = 'Au centre',
+  kicker = 'Sur mesure',
   title = 'Votre application',
   tags = ['Boutique', 'Métier', 'SaaS'],
   pillars = DEFAULT_PILLARS,
