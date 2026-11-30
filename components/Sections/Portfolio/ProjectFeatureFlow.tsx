@@ -17,7 +17,7 @@ import styles from './ProjectFeatureFlow.module.css'
    largeur du bloc projet qui les précède. */
 
 export type FlowIconName =
-  'payment' | 'invoice' | 'calendar' | 'mail' | 'shield' | 'code' | 'globe' | 'database'
+  'payment' | 'invoice' | 'calendar' | 'mail' | 'shield' | 'code' | 'globe' | 'database' | 'package'
 
 export type ProjectFlowStep = {
   id: string
@@ -85,6 +85,13 @@ const ICONS: Record<FlowIconName, ReactNode> = {
     <>
       <ellipse cx="8" cy="3.75" rx="5.25" ry="2" />
       <path d="M2.75 3.75v8.5c0 1.1 2.35 2 5.25 2s5.25-.9 5.25-2v-8.5M2.75 8c0 1.1 2.35 2 5.25 2s5.25-.9 5.25-2" />
+    </>
+  ),
+  /* Le colis : un carton vu de trois quarts, avec sa bande de scotch. */
+  package: (
+    <>
+      <path d="M8 1.75 13.75 4.75v6.5L8 14.25l-5.75-3v-6.5z" />
+      <path d="M2.25 4.75 8 7.75l5.75-3M8 7.75v6.5M5.125 3.25l5.75 3" />
     </>
   ),
 }

@@ -81,6 +81,19 @@ export const PROJECT_MEDIA: ProjectMedia[] = [
     domain: 'bymaisonmuse.com',
     status: 'beta',
     flagship: true,
+    /* Le chemin d'une vente, de la dernière pièce disputée aux registres.
+       Quatre étapes d'ingénierie, aucune de produit : ce schéma est indexé
+       comme le reste de la fiche, et ce qui distingue M.U.S.E. n'a pas à y
+       figurer tant que le produit n'est pas ouvert. */
+    flow: {
+      directional: true,
+      steps: [
+        { id: 'stock', icon: 'database' },
+        { id: 'payment', icon: 'payment' },
+        { id: 'recovery', icon: 'shield' },
+        { id: 'records', icon: 'invoice' },
+      ],
+    },
   },
   {
     slug: 'miabelangue',
@@ -116,6 +129,17 @@ export const PROJECT_MEDIA: ProjectMedia[] = [
     url: 'https://www.auxptitspois.fr/',
     status: 'online',
     flagship: true,
+    /* La saison d'un adhérent : il signe, il paie, il reçoit son panier, on
+       le tient informé. */
+    flow: {
+      directional: true,
+      steps: [
+        { id: 'contract', icon: 'invoice' },
+        { id: 'treasury', icon: 'payment' },
+        { id: 'basket', icon: 'calendar' },
+        { id: 'mail', icon: 'mail' },
+      ],
+    },
   },
   {
     slug: 'fairy-chair-studio',
@@ -129,6 +153,16 @@ export const PROJECT_MEDIA: ProjectMedia[] = [
     url: 'https://fairychairstudio.com/fr',
     status: 'online',
     flagship: true,
+    /* La vie d'une commande, du panier au remboursement éventuel. */
+    flow: {
+      directional: true,
+      steps: [
+        { id: 'stock', icon: 'database' },
+        { id: 'payment', icon: 'payment' },
+        { id: 'shipping', icon: 'package' },
+        { id: 'refund', icon: 'invoice' },
+      ],
+    },
   },
   {
     slug: 'la-requeyrie',
