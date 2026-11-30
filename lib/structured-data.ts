@@ -26,6 +26,13 @@ import {
    simplement. */
 export const BASE_URL = 'https://www.lechoppeducode.com'
 
+/* Carte de partage par défaut, une par langue (source et rendu dans
+   scripts/og-image). Chemin relatif : chaque appelant le préfixe de BASE_URL,
+   comme il le fait déjà pour une image de couverture. */
+export function shareImagePath(locale: string) {
+  return locale === 'en' ? '/og-image-en.png' : '/og-image.png'
+}
+
 export const ORGANIZATION_ID = `${BASE_URL}/#organization`
 export const PERSON_ID = `${BASE_URL}/#person`
 
@@ -60,7 +67,7 @@ export function blogPostingJsonLd(post: Post, locale: string) {
     inLanguage: locale === 'en' ? 'en' : 'fr',
     author: authorRef,
     publisher: publisherRef,
-    image: `${BASE_URL}${post.coverImage ?? '/og-image.png'}`,
+    image: `${BASE_URL}${post.coverImage ?? shareImagePath(locale)}`,
     url,
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     isPartOf: {
@@ -642,7 +649,7 @@ export function siteGraphJsonLd(rawLocale: string) {
     description: orgDescription[locale],
     url: BASE_URL,
     email: 'contact@lechoppeducode.com',
-    image: `${BASE_URL}/og-image.png`,
+    image: `${BASE_URL}${shareImagePath(locale)}`,
     logo: { '@type': 'ImageObject', url: `${BASE_URL}/logo.png` },
     priceRange: '€€',
     currenciesAccepted: 'EUR',

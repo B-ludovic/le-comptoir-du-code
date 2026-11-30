@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carte de partage — L'Échoppe du Code</title>
+<!-- Source de public/og-image.png (FR) et public/og-image-en.png (EN).
+     Rendu par scripts/og-image/render.sh : Chrome headless à 2400 × 1260
+     (densité 2), puis réduction à 1200 × 630. La langue suit le fragment :
+     card.html#fr ou card.html#en.
+
+     Les couleurs viennent de app/styles/variables.css, les polices de
+     public/fonts : la carte suit la charte sans recopier une seule valeur. -->
+<link rel="stylesheet" href="../../app/styles/variables.css">
+<style>
+  @font-face {
+    font-family: 'Cormorant Garamond';
+    font-weight: 400 600;
+    src: url('../../public/fonts/cormorant-garamond-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Cormorant Garamond';
+    font-style: italic;
+    font-weight: 400 600;
+    src: url('../../public/fonts/cormorant-garamond-italic-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'DM Sans';
+    font-weight: 400 500;
+    src: url('../../public/fonts/dm-sans-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-weight: 700;
+    src: url('../../public/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  /* ---------- Plan d'ensemble ----------
+
+     1200 × 630, trois bandes :
+       en-tête  : logo, adresse du site
+       corps    : accroche à gauche, schéma de méthode à droite
+       pied     : bande de preuve (stack, promesse), comme sous le hero
+
+     Lue le plus souvent vers 500 px de large (LinkedIn, Slack, WhatsApp) :
+     le titre fait 56 px pour rester net une fois réduit de moitié. */
+  .card {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    width: 1200px;
+    height: 630px;
+    isolation: isolate;
+  }
+
+  /* Lueur terracotta en haut à droite, la même que body::before sur le site. */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(ellipse 70% 60% at 85% 0%, rgba(var(--glow-rgb), 0.14) 0%, transparent 70%);
+  }
+
+  /* ---------- En-tête ---------- */
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 44px 64px 0;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 66px;
+    height: 66px;
+    background-color: var(--bg-card);
+    border: 1px solid rgba(var(--tint-rgb), 0.28);
+    border-radius: var(--card-radius);
+    font-family: var(--font-mono);
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--accent-primary);
+    line-height: 1;
+  }
+
+  /* Arc du contour lumineux, figé à l'angle où il passe sur le site. */
+  .mark::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: 3px;
+    background: conic-gradient(from 20deg, transparent 0deg, transparent 60deg, rgba(var(--tint-rgb), 0.9) 90deg, transparent 120deg, transparent 360deg);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  .logoText {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .logoTop {
+    font-family: var(--font-heading);
+    font-size: 14px;
+    letter-spacing: 4.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    line-height: 1;
+  }
+
+  .logoBottom {
+    font-family: var(--font-heading);
+    font-size: 33px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    line-height: 1;
+  }
+
+  .domain {
+    font-family: var(--font-body);
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    color: var(--accent-primary);
+  }
+
+  /* ---------- Corps ---------- */
+
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 470px;
+    column-gap: 40px;
+    align-items: center;
+    padding: 0 64px;
+  }
+
+  .kicker {
+    margin-bottom: 26px;
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: 3.2px;
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: var(--accent-primary);
+  }
+
+  .title {
+    font-family: var(--font-heading);
+    font-size: 56px;
+    font-weight: 600;
+    line-height: 1.04;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+
+  .accent {
+    font-style: italic;
+    color: var(--accent-primary);
+  }
+
+  /* ---------- Schéma de méthode ----------
+     Reprise figée de components/Sections/Hero/MethodDiagram : même grille de
+     cinq rangées, mêmes jonctions à 36 %, 64 % et 50 %. Un segment de flux
+     est arrêté à mi-course sur chaque liaison, décalé d'une liaison à l'autre
+     comme dans l'animation. */
+  .diagram {
+    --gap-x: 18px;
+    --link-h: 46px;
+    --line: rgba(var(--ink-rgb), 0.28);
+    --dark: var(--text-main);
+    --on-dark: var(--bg-card);
+    --accent-on-dark: var(--accent-soft);
+
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto var(--link-h) auto var(--link-h) auto;
+    column-gap: var(--gap-x);
+  }
+
+  .diagram::before {
+    content: '';
+    position: absolute;
+    inset: -28px -24px;
+    z-index: -1;
+    background-image: radial-gradient(circle, rgba(var(--ink-rgb), 0.17) 1.1px, transparent 1.6px);
+    background-size: 19px 19px;
+    background-position: center;
+    mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
+  }
+
+  .core {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 62%;
+    padding: 22px 18px 20px;
+    text-align: center;
+    background-color: var(--dark);
+    border-radius: var(--card-radius);
+    box-shadow:
+      inset 0 3px 0 var(--accent-on-dark),
+      0 1px 1px rgba(var(--ink-rgb), 0.1),
+      0 2px 4px rgba(var(--ink-rgb), 0.08),
+      0 12px 24px -6px rgba(var(--ink-rgb), 0.2),
+      0 32px 60px -16px rgba(var(--ink-rgb), 0.34);
+  }
+
+  .coreKicker {
+    margin-bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-on-dark);
+  }
+
+  .coreTitle {
+    font-family: var(--font-heading);
+    font-size: 35px;
+    font-weight: 600;
+    line-height: 1.08;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+    color: var(--on-dark);
+  }
+
+  .coreTags {
+    margin-top: 9px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    color: rgba(var(--bg-rgb), 0.72);
+  }
+
+  .coreTags .sep {
+    margin: 0 0.45em;
+    color: var(--accent-on-dark);
+  }
+
+  .pillar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 14px;
+    background-color: var(--bg-card);
+    border: 1px solid rgba(var(--ink-rgb), 0.16);
+    border-radius: var(--card-radius);
+    box-shadow:
+      0 1px 2px rgba(var(--ink-rgb), 0.05),
+      0 8px 18px -8px rgba(var(--ink-rgb), 0.18);
+  }
+
+  .pillar[data-pillar='1'] { grid-row: 1; grid-column: 1; }
+  .pillar[data-pillar='2'] { grid-row: 1; grid-column: 2; }
+  .pillar[data-pillar='3'] {
+    grid-row: 5;
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - var(--gap-x) / 2);
+  }
+
+  .icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    background-color: rgba(var(--tint-rgb), 0.1);
+    color: var(--accent-primary);
+  }
+
+  .pillarTitle {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .pillarDetail {
+    margin-top: 3px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* Liaisons : un trait de 1,5 px, un point sur chaque bord, un segment
+     terracotta figé. --pos place le segment dans l'intervalle (0 à 1). */
+  .link {
+    position: relative;
+    z-index: 2;
+    width: 8px;
+    grid-column: 1 / -1;
+  }
+
+  .link[data-link='1'] { grid-row: 2; justify-self: start; margin-left: calc(36% - 4px); --pos: 0.18; }
+  .link[data-link='2'] { grid-row: 2; justify-self: start; margin-left: calc(64% - 4px); --pos: 0.52; }
+  .link[data-link='3'] { grid-row: 4; justify-self: center; --pos: 0.34; }
+
+  .line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 0.75px);
+    width: 1.5px;
+    background-color: var(--line);
+  }
+
+  .flow {
+    position: absolute;
+    left: calc(50% - 1px);
+    top: calc(var(--pos) * (100% - 13px));
+    width: 2px;
+    height: 13px;
+    border-radius: 1px;
+    background-color: var(--accent-primary);
+  }
+
+  .link::before,
+  .link::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--accent-primary);
+    box-shadow: 0 0 0 2.5px var(--bg-main);
+    transform: translate(-50%, -50%);
+  }
+
+  .link::before { top: 0; }
+  .link::after { top: 100%; }
+
+  /* ---------- Pied : bande de preuve ---------- */
+
+  .band {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 62px;
+    padding: 0 64px;
+    background-color: var(--bg-alt);
+    border-top: var(--border-subtle);
+  }
+
+  .stack {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-main);
+  }
+
+  .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--accent-soft);
+  }
+
+  .promise {
+    font-size: 15.5px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <header class="top">
+      <div class="logo">
+        <span class="mark">E/C</span>
+        <span class="logoText">
+          <span class="logoTop">L’Échoppe</span>
+          <span class="logoBottom">du Code</span>
+        </span>
+      </div>
+      <span class="domain">lechoppeducode.com</span>
+    </header>
+
+    <section class="body">
+      <div class="pitch">
+        <p class="kicker" data-t="kicker"></p>
+        <h1 class="title" data-t="title" data-html></h1>
+      </div>
+
+      <figure class="diagram">
+        <div class="pillar" data-pillar="1">
+          <span class="icon">
+            <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.25 1.75H4.5a1 1 0 0 0-1 1v10.5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V5z" />
+              <path d="M9.25 1.75V5h3.25" />
+              <path d="M5.75 8.5h4.5M5.75 11h3" />
+            </svg>
+          </span>
+          <span>
+            <p class="pillarTitle" data-t="p1"></p>
+            <p class="pillarDetail" data-t="p1d"></p>
+          </span>
+        </div>
+
+        <div class="pillar" data-pillar="2">
+          <span class="icon">
+            <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="7" width="10" height="7.25" rx="1.25" />
+              <path d="M5.25 7V5a2.75 2.75 0 0 1 5.5 0v2" />
+              <path d="M8 10v1.5" />
+            </svg>
+          </span>
+          <span>
+            <p class="pillarTitle" data-t="p2"></p>
+            <p class="pillarDetail" data-t="p2d"></p>
+          </span>
+        </div>
+
+        <span class="link" data-link="1"><span class="line"></span><span class="flow"></span></span>
+        <span class="link" data-link="2"><span class="line"></span><span class="flow"></span></span>
+
+        <div class="core">
+          <p class="coreKicker" data-t="coreKicker"></p>
+          <p class="coreTitle" data-t="coreTitle"></p>
+          <p class="coreTags" data-t="coreTags"></p>
+        </div>
+
+        <span class="link" data-link="3"><span class="line"></span><span class="flow"></span></span>
+
+        <div class="pillar" data-pillar="3">
+          <span class="icon">
+            <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m5.25 4.5-3.5 3.5 3.5 3.5" />
+              <path d="m10.75 4.5 3.5 3.5-3.5 3.5" />
+              <path d="m9.25 3-2.5 10" />
+            </svg>
+          </span>
+          <span>
+            <p class="pillarTitle" data-t="p3"></p>
+            <p class="pillarDetail" data-t="p3d"></p>
+          </span>
+        </div>
+      </figure>
+    </section>
+
+    <footer class="band">
+      <span class="stack">
+        <span>Next.js</span><span class="dot"></span><span>NestJS</span><span class="dot"></span><span>PostgreSQL</span>
+      </span>
+      <span class="promise" data-t="promise"></span>
+    </footer>
+  </main>
+
+  <script>
+    /* Textes repris de app/dictionaries/{fr,en}.json (clé "hero"). */
+    const copy = {
+      fr: {
+        kicker: 'Développeur web freelance · Paris & Île-de-France',
+        /* Coupures posées à la main : trois lignes, la promesse seule en tête
+           de la deuxième. */
+        title: 'Des applications web<br>construites <em class="accent">pour tenir</em>,<br>pas seulement pour plaire.',
+        coreKicker: 'Sur mesure',
+        coreTitle: 'Votre application',
+        coreTags: ['Boutique', 'Métier', 'SaaS'],
+        p1: 'Cadrage écrit', p1d: 'Données et parcours',
+        p2: 'Accès et sécurité', p2d: 'Droits et sauvegardes',
+        p3: 'Code livré', p3d: 'Sources à vous',
+        promise: 'Un seul interlocuteur, du cadrage à la mise en ligne',
+      },
+      en: {
+        kicker: 'Freelance web developer · Paris & Île-de-France',
+        title: 'Web applications<br>built <em class="accent">to hold up</em>,<br>not just to look good.',
+        coreKicker: 'Custom-built',
+        coreTitle: 'Your application',
+        coreTags: ['Shop', 'Platform', 'SaaS'],
+        p1: 'Written scoping', p1d: 'Data and journeys',
+        p2: 'Access & security', p2d: 'Roles and backups',
+        p3: 'Delivered code', p3d: 'Sources are yours',
+        promise: 'One point of contact, from scoping to launch',
+      },
+    }
+
+    const lang = location.hash === '#en' ? 'en' : 'fr'
+    const t = copy[lang]
+    document.documentElement.lang = lang
+
+    for (const el of document.querySelectorAll('[data-t]')) {
+      const value = t[el.dataset.t]
+      if ('html' in el.dataset) {
+        el.innerHTML = value
+      } else if (Array.isArray(value)) {
+        el.innerHTML = value.map((v) => `<span>${v}</span>`).join('<span class="sep">·</span>')
+      } else {
+        el.textContent = value
+      }
+    }
+  </script>
+</body>
+</html>

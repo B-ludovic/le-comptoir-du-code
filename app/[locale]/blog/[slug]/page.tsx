@@ -9,7 +9,7 @@ import styles from './Article.module.css'
 import fr from '@/app/dictionaries/fr.json'
 import en from '@/app/dictionaries/en.json'
 import { getPost, getPostSlugs } from '@/lib/blog'
-import { BASE_URL, blogPostingJsonLd, breadcrumbJsonLd } from '@/lib/structured-data'
+import { BASE_URL, blogPostingJsonLd, breadcrumbJsonLd, shareImagePath } from '@/lib/structured-data'
 
 const dictionaries = { fr, en }
 
@@ -43,7 +43,7 @@ export async function generateMetadata({
   if (!post) return {}
 
   const frSlug = locale === 'fr' ? slug : (post.alternate_slug ?? slug)
-  const image = `${BASE_URL}${post.coverImage ?? '/og-image.png'}`
+  const image = `${BASE_URL}${post.coverImage ?? shareImagePath(locale)}`
 
   return {
     title: `${post.title} | L'Échoppe du Code`,

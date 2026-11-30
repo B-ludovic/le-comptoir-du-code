@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import '@/app/styles/variables.css'
 import '@/app/styles/globals.css'
-import { BASE_URL, siteGraphJsonLd } from '@/lib/structured-data'
+import { BASE_URL, shareImagePath, siteGraphJsonLd } from '@/lib/structured-data'
 
 export async function generateMetadata({
   params,
@@ -20,6 +20,11 @@ export async function generateMetadata({
   const description = isFr
     ? "Développeur web freelance basé en Île-de-France. Cadrage de projet à partir de 290 € HT, sites vitrines, e-commerce et applications web sur-mesure. Code propre, performant et livré avec ses sources."
     : 'Paris-based freelance web developer. Project scoping from €290, custom websites, e-commerce and tailored web applications. Clean, performant code, delivered with its sources.'
+
+  const ogImage = `${BASE_URL}${shareImagePath(locale)}`
+  const ogImageAlt = isFr
+    ? "L'Échoppe du Code — Développeur web freelance à Paris et en Île-de-France"
+    : "L'Échoppe du Code — Freelance web developer in Paris and Île-de-France"
 
   const keywords = isFr
     ? 'création site internet freelance, développeur web Paris, site vitrine sur-mesure, e-commerce freelance, application web sur-mesure, Next.js, développeur indépendant Île-de-France'
@@ -61,10 +66,10 @@ export async function generateMetadata({
       type: 'website',
       images: [
         {
-          url: `${BASE_URL}/og-image.png`,
+          url: ogImage,
           width: 1200,
           height: 630,
-          alt: "L'Échoppe du Code — Développeur Web Freelance Paris",
+          alt: ogImageAlt,
         },
       ],
     },
@@ -72,7 +77,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: [`${BASE_URL}/og-image.png`],
+      images: [{ url: ogImage, alt: ogImageAlt }],
     },
   }
 }
