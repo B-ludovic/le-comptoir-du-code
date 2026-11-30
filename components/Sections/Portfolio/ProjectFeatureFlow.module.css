@@ -30,12 +30,28 @@
   --flow-cycle: 4.5s;
   --flow-stagger: 0.9s;
 
-  /* Arrivée des cartes : la distance parcourue depuis la droite, et l'écart
-     entre deux cartes, exprimé en part de la traversée de l'écran. Nul sur
+  /* Arrivée des cartes : le point de départ, et l'écart entre deux cartes.
+
+     Le départ est toute la largeur de la liste (`100cqi`, la liste étant
+     déclarée conteneur), plus 16 px : chaque carte part donc de derrière le
+     bord droit, où la coupe de la liste la cache, et traverse jusqu'à sa
+     place. Pas de fondu : en remontant la page, la carte refait le même
+     chemin à l'envers et ressort par ce bord, au lieu de s'effacer sur place.
+
+     L'écart est une part de la remontée de la carte dans l'écran. Nul sur
      mobile : empilées, les cartes entrent déjà l'une après l'autre d'elles-
      mêmes, au fil du défilement. */
-  --flow-enter-distance: 40px;
+  --flow-enter-distance: calc(100cqi + 16px);
   --flow-enter-stagger: 0%;
+
+  /* Le créneau d'arrivée, en part de la plage `contain` — voir le bloc
+     « Arrivée des cartes ». Sur un écran de 800 px, la carte démarre quand son
+     bord haut passe aux deux tiers de l'écran et se pose vers 40 % de la
+     hauteur : en pleine zone de lecture, plus au ras du bas de l'écran. Ce
+     sont les deux réglages à toucher si l'arrivée paraît trop tôt ou trop
+     tard. */
+  --flow-enter-start: 20%;
+  --flow-enter-end: 50%;
 
   width: 100%;
   min-width: 0;
@@ -55,13 +71,14 @@
 
 /* ── La liste ─────────────────────────────────────────────── */
 
-/* Une carte qui arrive de la droite dépasse, le temps du trajet, le bord de
-   la liste — et sur un écran étroit, celui de la page : sans garde-fou, une
-   barre de défilement horizontale apparaîtrait le temps de l'animation.
-   `overflow-x: clip` coupe ce dépassement sans créer de zone défilante, et
-   laisse l'axe vertical libre. La liste est élargie de 8 px de chaque côté
-   (marge négative, rattrapée par le padding) pour que la coupe passe au-delà
-   des ombres des cartes, et non à ras de leur bord. */
+/* La coupe de droite fait deux métiers. Elle est le rideau derrière lequel
+   les cartes attendent avant d'entrer, puis ressortent quand on remonte la
+   page. Et elle empêche une carte en chemin de déborder de la page : sans
+   elle, une barre de défilement horizontale apparaîtrait le temps du trajet.
+   `overflow-x: clip` coupe sans créer de zone défilante, et laisse l'axe
+   vertical libre. La liste est élargie de 8 px de chaque côté (marge
+   négative, rattrapée par le padding) pour que la coupe passe au-delà des
+   ombres des cartes posées, et non à ras de leur bord. */
 .list {
   list-style: none;
   margin: 0 -8px;
@@ -236,7 +253,7 @@
   /* Côte à côte, les cartes d'une rangée entrent dans l'écran au même
      instant : c'est ce décalage qui les fait arriver l'une après l'autre. */
   .flow {
-    --flow-enter-stagger: 4%;
+    --flow-enter-stagger: 3%;
   }
 
   .list,
@@ -290,13 +307,23 @@
 
 /* ── Arrivée des cartes ───────────────────────────────────── */
 
-/* Chaque carte glisse de la droite vers sa place en apparaissant, emmenant
-   avec elle la flèche qui la suit. Le moteur n'est pas une durée mais le
-   défilement : `view()` lie la progression de l'animation à la position de la
-   carte dans l'écran. `cover 0%`, c'est le bord haut de la carte qui franchit
-   le bas de l'écran ; la carte est en place un cinquième de traversée plus
-   loin. `--flow-index` repousse ce créneau d'une carte à la suivante : la 01
-   arrive la première, la 04 la dernière, dans le sens de lecture.
+/* Chaque carte sort de derrière le bord droit de la liste et traverse jusqu'à
+   sa place, emmenant avec elle la flèche qui la suit. La 01, qui a le plus de
+   chemin visible, entre la première et passe sur les emplacements encore
+   vides des suivantes ; la 04 n'apparaît qu'aux abords de sa place. Le moteur
+   n'est pas une durée mais le défilement : `view()` lie la progression de
+   l'animation à la position de la carte dans l'écran, si bien qu'en remontant
+   la page, le trajet se rejoue à l'envers — la 04 repart la première.
+
+   La plage est `contain` et non `cover`. `cover` démarre dès que le bord haut
+   de la carte franchit le bas de l'écran : réglée là, l'arrivée était finie
+   avant que la carte n'atteigne la zone où l'œil lit — elle se jouait hors du
+   regard. `contain 0%`, c'est la carte tout juste entière à l'écran, bord bas
+   posé sur le bas de l'écran ; `contain 100%`, son bord haut contre le haut de
+   l'écran. Le créneau `--flow-enter-start` → `--flow-enter-end` se lit donc
+   comme une portion de la remontée de la carte dans l'écran, et
+   `--flow-index` le repousse d'une carte à la suivante : la 01 arrive la
+   première, la 04 la dernière, dans le sens de lecture.
 
    Double garde-fou. Le navigateur qui ne connaît pas `animation-timeline`
    (Firefox, à ce jour) saute le bloc et montre les cartes en place, sans
@@ -304,22 +331,30 @@
    tout. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
+    /* Conteneur de requête : c'est ce qui donne à `100cqi`, dans
+       --flow-enter-distance, la largeur de la liste. */
+    .list {
+      container-type: inline-size;
+    }
+
+    /* Une courbe plus douce que l'--ease-out du site : sur un trajet de
+       toute la rangée, une sortie de courbe trop raide ferait traverser la
+       carte d'un coup au premier cran de molette. */
     .item {
-      animation: flowEnter var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+      animation: flowEnter cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
       animation-timeline: view();
-      animation-range: cover calc(4% + var(--flow-index, 0) * var(--flow-enter-stagger)) cover
-        calc(24% + var(--flow-index, 0) * var(--flow-enter-stagger));
+      animation-range: contain
+        calc(var(--flow-enter-start) + var(--flow-index, 0) * var(--flow-enter-stagger)) contain
+        calc(var(--flow-enter-end) + var(--flow-index, 0) * var(--flow-enter-stagger));
     }
   }
 }
 
 @keyframes flowEnter {
   from {
-    opacity: 0;
     transform: translateX(var(--flow-enter-distance));
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
