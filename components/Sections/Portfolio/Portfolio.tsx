@@ -2,6 +2,7 @@ import Link from 'next/link'
 import styles from './Portfolio.module.css'
 import ProjectCarousel from './ProjectCarousel'
 import ArchiveRow from './ArchiveRow'
+import ProjectFeatureFlow from './ProjectFeatureFlow'
 import { portfolioJsonLd } from '@/lib/structured-data'
 import {
   getProjects,
@@ -33,8 +34,12 @@ type Props = {
      défi → gros œuvre → livré avec
 
    Deux rangs, tirés du `flagship` de lib/projects.ts : les fiches complètes en
-   haut, les lignes dépliables en dessous. Le contenu est identique à l'ancienne
-   version — rien n'a été coupé, tout reste dans le DOM. */
+   haut, les lignes dépliables en dessous.
+
+   Une exception au « rien n'a été coupé » : un chantier qui déclare un `flow`
+   dans lib/projects.ts montre son gros œuvre en schéma de trois ou quatre
+   cartes, et ses longs paragraphes quittent la page d'accueil. Ils restent
+   cités en entier dans le llms.txt, et l'étude de cas raconte le détail. */
 export default function Portfolio({ locale, dict }: Props) {
   const projects = getProjects(dict)
   const { flagships, archives } = splitProjects(projects)
@@ -182,17 +187,33 @@ export default function Portfolio({ locale, dict }: Props) {
                 </div>
               </div>
 
-              {project.builds.length > 0 && (
+              {/* Le schéma prend la place de la grille quand le chantier en
+                  déclare un ; sinon, la grille de paragraphes d'origine. Le
+                  nom du chantier entre dans le libellé de la région : deux
+                  fiches porteraient sinon deux régions « Le gros œuvre »
+                  impossibles à distinguer au lecteur d'écran. */}
+              {project.flow && project.flow.steps.length > 0 ? (
                 <div className={styles.builds}>
-                  <p className={styles.label}>{dict.builds_label}</p>
-                  <ul className={styles.buildsList}>
-                    {project.builds.map((build) => (
-                      <li key={build} className={styles.buildItem}>
-                        {build}
-                      </li>
-                    ))}
-                  </ul>
+                  <ProjectFeatureFlow
+                    eyebrow={dict.builds_label}
+                    steps={project.flow.steps}
+                    directional={project.flow.directional}
+                    ariaLabel={`${dict.builds_label} — ${project.title}`}
+                  />
                 </div>
+              ) : (
+                project.builds.length > 0 && (
+                  <div className={styles.builds}>
+                    <p className={styles.label}>{dict.builds_label}</p>
+                    <ul className={styles.buildsList}>
+                      {project.builds.map((build) => (
+                        <li key={build} className={styles.buildItem}>
+                          {build}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )
               )}
 
               {project.features.length > 0 && (

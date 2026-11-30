@@ -6,6 +6,11 @@
    donc qu'à un seul endroit, au lieu de laisser une page annoncer une adresse
    que le fichier d'à côté dément. */
 
+import type {
+  FlowIconName,
+  ProjectFlowStep,
+} from '@/components/Sections/Portfolio/ProjectFeatureFlow'
+
 export type ProjectMedia = {
   /* Ancre du chantier dans la page d'accueil. Elle sert deux fois : à l'attribut
      id du bloc HTML, et à l'@id de l'entité JSON-LD — un identifiant qui ne
@@ -38,6 +43,16 @@ export type ProjectMedia = {
      dépliable. Un chantier en test privé y a sa place lui aussi : il n'est pas
      ouvrable, mais il est ce qu'on montre en premier. */
   flagship?: boolean
+  /* Le gros œuvre en schéma, à la place de la grille de paragraphes. Ici ne
+     vivent que la structure — l'ordre, les identifiants, les pictogrammes et
+     le sens de lecture ; titres et détails se lisent dans le dictionnaire sous
+     project{n}_flow_{id}_title et project{n}_flow_{id}_detail. Les paragraphes
+     project{n}_build* restent en place : le llms.txt continue de les citer en
+     entier, seule la fiche de la page d'accueil passe au schéma. */
+  flow?: {
+    directional: boolean
+    steps: readonly { id: string; icon: FlowIconName }[]
+  }
 }
 
 export const PROJECT_MEDIA: ProjectMedia[] = [
@@ -78,6 +93,17 @@ export const PROJECT_MEDIA: ProjectMedia[] = [
     url: 'https://miabelangue.com/fr',
     status: 'online',
     flagship: true,
+    /* De la caisse au suivi de l'élève : le chemin d'une inscription, dans
+       l'ordre où elle traverse la plateforme. D'où `directional`. */
+    flow: {
+      directional: true,
+      steps: [
+        { id: 'payment', icon: 'payment' },
+        { id: 'invoice', icon: 'invoice' },
+        { id: 'booking', icon: 'calendar' },
+        { id: 'followup', icon: 'mail' },
+      ],
+    },
   },
   {
     slug: 'aux-ptits-pois',
@@ -147,7 +173,17 @@ export const PROJECT_MEDIA: ProjectMedia[] = [
   },
 ]
 
-export type Project = ProjectMedia & {
+/* Côté média, `flow` ne porte que la structure ; côté fiche, il porte aussi les
+   textes de la locale. Absent quand le chantier garde sa grille de paragraphes.
+   Une étape complète reste une étape de structure (id + icône) : une fiche se
+   passe donc toujours là où un ProjectMedia est attendu, comme projectHref. */
+export type ProjectFlow = {
+  directional: boolean
+  steps: ProjectFlowStep[]
+}
+
+export type Project = Omit<ProjectMedia, 'flow'> & {
+  flow?: ProjectFlow
   number: string
   title: string
   desc: string
@@ -179,6 +215,19 @@ export function getProjects(dict: Record<string, string>): Project[] {
       challenge: dict[`project${n}_challenge`],
       statValue: dict[`project${n}_stat_value`],
       statLabel: dict[`project${n}_stat_label`],
+      flow: media.flow
+        ? {
+            directional: media.flow.directional,
+            /* Une étape sans texte dans la locale est écartée plutôt que
+               rendue en carte vide : une traduction oubliée se voit alors par
+               une carte manquante, pas par un rectangle muet. */
+            steps: media.flow.steps.flatMap((step) => {
+              const title = dict[`project${n}_flow_${step.id}_title`]
+              const detail = dict[`project${n}_flow_${step.id}_detail`]
+              return title && detail ? [{ ...step, title, detail }] : []
+            }),
+          }
+        : undefined,
     }
   })
 }

@@ -1,0 +1,340 @@
+/* Le gros œuvre en schéma.
+
+   Trois mises en page, du plus étroit au plus large :
+
+     < 600 px    une colonne, flèches verticales vers le bas
+     600–959 px  deux colonnes, sans flèche — une flèche qui sauterait de la
+                 fin d'une ligne au début de la suivante se lirait à l'envers
+     ≥ 960 px    une seule rangée, cartes à largeur égale, flèches horizontales
+
+   Les couleurs passent toutes par les jetons du site (app/styles/variables.css)
+   et gardent une valeur de repli : le composant reste lisible s'il est un jour
+   posé sur une page qui ne charge pas ces jetons. */
+
+.flow {
+  /* Largeur de la gouttière entre deux cartes reliées. Elle doit rester égale
+     à la largeur du <svg> de liaison (28) : la flèche remplit la gouttière au
+     pixel près, ni plus ni moins. */
+  --flow-gap: 28px;
+
+  --flow-surface: var(--bg-card, #fdfcf9);
+  --flow-text: var(--text-main, #241c18);
+  --flow-muted: var(--text-muted, #6b5e55);
+  --flow-accent: var(--accent-primary, #b54d32);
+  --flow-accent-rgb: var(--tint-rgb, 181, 77, 50);
+  --flow-ink-rgb: var(--ink-rgb, 36, 28, 24);
+
+  /* Un cycle complet de circulation, et l'écart entre le départ d'une liaison
+     et celui de la suivante. 0,9 s × 3 liaisons laisse ~1,6 s de repos avant
+     que le segment ne reparte de la première. */
+  --flow-cycle: 4.5s;
+  --flow-stagger: 0.9s;
+
+  /* Arrivée des cartes : la distance parcourue depuis la droite, et l'écart
+     entre deux cartes, exprimé en part de la traversée de l'écran. Nul sur
+     mobile : empilées, les cartes entrent déjà l'une après l'autre d'elles-
+     mêmes, au fil du défilement. */
+  --flow-enter-distance: 40px;
+  --flow-enter-stagger: 0%;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* Même registre que les libellés de la fiche (.label dans Portfolio) :
+   petites capitales espacées, terracotta. */
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  color: var(--flow-accent);
+  margin-bottom: 1rem;
+}
+
+/* ── La liste ─────────────────────────────────────────────── */
+
+/* Une carte qui arrive de la droite dépasse, le temps du trajet, le bord de
+   la liste — et sur un écran étroit, celui de la page : sans garde-fou, une
+   barre de défilement horizontale apparaîtrait le temps de l'animation.
+   `overflow-x: clip` coupe ce dépassement sans créer de zone défilante, et
+   laisse l'axe vertical libre. La liste est élargie de 8 px de chaque côté
+   (marge négative, rattrapée par le padding) pour que la coupe passe au-delà
+   des ombres des cartes, et non à ras de leur bord. */
+.list {
+  list-style: none;
+  margin: 0 -8px;
+  padding: 0 8px;
+  overflow-x: clip;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+/* Les flèches verticales occupent la gouttière : elle s'élargit pour elles. */
+.directional {
+  row-gap: var(--flow-gap);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+/* ── La carte ─────────────────────────────────────────────── */
+
+.card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.1rem 1.15rem;
+  background: var(--flow-surface);
+  border: var(--border-subtle, 1px solid rgba(36, 28, 24, 0.14));
+  border-radius: var(--card-radius, 2px);
+  box-shadow:
+    0 1px 2px rgba(var(--flow-ink-rgb), 0.04),
+    0 6px 14px -10px rgba(var(--flow-ink-rgb), 0.18);
+  /* Seule la couleur du filet change au survol : pas de translation, pas
+     d'ombre qui gonfle. La carte n'est pas cliquable, elle ne doit pas en
+     avoir l'air. */
+  transition: border-color var(--transition-base, 0.3s ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: rgba(var(--flow-accent-rgb), 0.45);
+  }
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  background: rgba(var(--flow-accent-rgb), 0.09);
+  color: var(--flow-accent);
+}
+
+.icon svg {
+  display: block;
+}
+
+.index {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--flow-muted);
+  opacity: 0.75;
+}
+
+.title {
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--flow-text);
+  margin-bottom: 0.3rem;
+}
+
+/* Pas de troncature (`line-clamp`) : un texte coupé en « … » cache au visiteur
+   la moitié d'une phrase qu'un lecteur d'écran, lui, lirait en entier. Les
+   deux lignes se tiennent par le contenu — moins de dix mots — et les cartes
+   d'une même rangée gardent la même hauteur par l'étirement de la grille. */
+.detail {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--flow-muted);
+  text-wrap: pretty;
+}
+
+/* ── Les liaisons ─────────────────────────────────────────── */
+
+/* Mobile d'abord : la flèche descend, centrée sous la carte, au milieu de la
+   gouttière. Le même <svg> horizontal sert partout ; ici il est simplement
+   tourné d'un quart de tour. Le centre de la boîte est posé sur le point visé,
+   puis la rotation se fait autour de ce centre. */
+.connector {
+  position: absolute;
+  top: calc(100% + var(--flow-gap) / 2);
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(90deg);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.track,
+.head,
+.pulse {
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.track {
+  stroke: var(--flow-text);
+  stroke-opacity: 0.28;
+}
+
+.head {
+  stroke: var(--flow-text);
+  stroke-opacity: 0.38;
+}
+
+/* Le segment qui circule. Sur un trait normalisé à 100 unités (pathLength),
+   un tiret de 30 suivi d'un blanc de 200 : un seul segment visible à la fois.
+   Décalé de +30, il est tout entier avant le début du trait ; décalé de -100,
+   tout entier après la fin. L'animation le fait passer de l'un à l'autre. */
+.pulse {
+  stroke: var(--flow-accent);
+  stroke-dasharray: 30 200;
+  stroke-dashoffset: 30;
+  opacity: 0;
+  animation: flowTravel var(--flow-cycle) ease-in-out infinite;
+  animation-delay: calc(var(--flow-step, 0) * var(--flow-stagger));
+}
+
+/* Le trajet ne prend qu'un quart du cycle ; le reste est un temps mort. Les
+   fondus d'entrée et de sortie masquent l'extrémité arrondie du tiret, qui
+   resterait sinon visible comme un point au bord du trait. */
+@keyframes flowTravel {
+  0% {
+    stroke-dashoffset: 30;
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  21% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+
+/* ── Tablette : deux colonnes, sans flèche ────────────────── */
+
+@media (min-width: 600px) {
+  /* Côte à côte, les cartes d'une rangée entrent dans l'écran au même
+     instant : c'est ce décalage qui les fait arriver l'une après l'autre. */
+  .flow {
+    --flow-enter-stagger: 4%;
+  }
+
+  .list,
+  .directional {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  /* Trois étapes sur deux colonnes : la dernière prend toute la ligne plutôt
+     que de laisser un trou à sa droite. */
+  .item:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .connector {
+    display: none;
+  }
+}
+
+/* ── Desktop : une rangée, flèches horizontales ───────────── */
+
+@media (min-width: 960px) {
+  /* `grid-auto-flow: column` répartit autant de colonnes égales qu'il y a
+     d'étapes, sans que la feuille de style ait à connaître leur nombre. */
+  .list,
+  .directional {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .directional {
+    column-gap: var(--flow-gap);
+  }
+
+  .item:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  /* La flèche remplit la gouttière à droite de la carte, à mi-hauteur. Les
+     cartes d'une rangée ont toutes la même hauteur : la flèche tombe donc au
+     milieu des deux cartes qu'elle relie. */
+  .connector {
+    display: block;
+    top: 50%;
+    left: 100%;
+    transform: translateY(-50%);
+  }
+}
+
+/* ── Arrivée des cartes ───────────────────────────────────── */
+
+/* Chaque carte glisse de la droite vers sa place en apparaissant, emmenant
+   avec elle la flèche qui la suit. Le moteur n'est pas une durée mais le
+   défilement : `view()` lie la progression de l'animation à la position de la
+   carte dans l'écran. `cover 0%`, c'est le bord haut de la carte qui franchit
+   le bas de l'écran ; la carte est en place un cinquième de traversée plus
+   loin. `--flow-index` repousse ce créneau d'une carte à la suivante : la 01
+   arrive la première, la 04 la dernière, dans le sens de lecture.
+
+   Double garde-fou. Le navigateur qui ne connaît pas `animation-timeline`
+   (Firefox, à ce jour) saute le bloc et montre les cartes en place, sans
+   mouvement. Et sous `prefers-reduced-motion`, le bloc ne s'applique pas du
+   tout. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .item {
+      animation: flowEnter var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+      animation-timeline: view();
+      animation-range: cover calc(4% + var(--flow-index, 0) * var(--flow-enter-stagger)) cover
+        calc(24% + var(--flow-index, 0) * var(--flow-enter-stagger));
+    }
+  }
+}
+
+@keyframes flowEnter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--flow-enter-distance));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Mouvement réduit ─────────────────────────────────────── */
+
+/* Plus rien ne circule : le segment terracotta disparaît, le trait et la
+   pointe restent — la flèche dit toujours le sens de lecture. */
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+    display: none;
+  }
+
+  .card {
+    transition: none;
+  }
+}
